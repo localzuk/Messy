@@ -41,6 +41,6 @@
     <content_attribute id="social-info">moderate</content_attribute>
   </content_rating>
   <releases>
-    <release version="@PROJECT_VERSION@" date="2026-12-01"/>
+    <release version="@PROJECT_VERSION@" date="2026-12-02"/>
   </releases>
 </component>
