@@ -4,6 +4,7 @@
 #include "mainwindow.h"
 #include "messy-version.h"
 #include "messysettings.h"
+#include "settingsdialog.h"
 
 #include <KAboutData>
 #include <KCrash>
@@ -49,6 +50,7 @@ int main(int argc, char **argv)
 
     // A second launch brings the running instance forward instead.
     KDBusService service(KDBusService::Unique);
+    SettingsDialog::updateAutostartEntry();
 
     // Chromium reads its flags when the first web profile is created, which
     // happens below in MainWindow. User-supplied flags are kept.

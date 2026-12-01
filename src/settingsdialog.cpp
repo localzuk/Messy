@@ -98,6 +98,38 @@ bool SettingsDialog::autostartEnabled()
     return QFile::exists(autostartPath());
 }
 
+namespace
+{
+// "Start hidden" is a setting of its own, so the login entry starts Messy
+// plainly and lets that setting decide.
+const QByteArray autostartEntry = "[Desktop Entry]\n"
+                                  "Type=Application\n"
+                                  "Name=Messy\n"
+                                  "Exec=messy\n"
+                                  "Icon=" MESSY_APP_ID "\n"
+                                  "X-GNOME-Autostart-enabled=true\n"
+                                  "NoDisplay=true\n";
+
+void writeAutostart()
+{
+    QDir().mkpath(QFileInfo(SettingsDialog::autostartPath()).absolutePath());
+    QFile f(SettingsDialog::autostartPath());
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        f.write(autostartEntry);
+    }
+}
+}
+
+void SettingsDialog::updateAutostartEntry()
+{
+    // Entries written by Messy 0.1.0 always passed --hidden.
+    QFile f(autostartPath());
+    if (f.open(QIODevice::ReadOnly) && f.readAll() != autostartEntry) {
+        f.close();
+        writeAutostart();
+    }
+}
+
 void SettingsDialog::updateSettings()
 {
     KConfigDialog::updateSettings();
@@ -105,17 +137,7 @@ void SettingsDialog::updateSettings()
         return;
     }
     if (m_autostart->isChecked()) {
-        QDir().mkpath(QFileInfo(autostartPath()).absolutePath());
-        QFile f(autostartPath());
-        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            f.write("[Desktop Entry]\n"
-                    "Type=Application\n"
-                    "Name=Messy\n"
-                    "Exec=messy --hidden\n"
-                    "Icon=" MESSY_APP_ID "\n"
-                    "X-GNOME-Autostart-enabled=true\n"
-                    "NoDisplay=true\n");
-        }
+        writeAutostart();
     } else {
         QFile::remove(autostartPath());
     }

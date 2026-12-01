@@ -12,10 +12,20 @@
 #include <QStandardPaths>
 #include <QWebEngineDownloadRequest>
 #include <QWebEngineProfile>
+#include <QWebEnginePage>
+
+#include "urlpolicy.h"
 
 void Downloads::install(QWebEngineProfile *profile)
 {
     QObject::connect(profile, &QWebEngineProfile::downloadRequested, profile, [](QWebEngineDownloadRequest *request) {
+        // Only Messenger's own pages save files; a page that has left
+        // Facebook (or none at all) can't drop files into Downloads.
+        if (!request->page() || !UrlPolicy::isInternalHost(request->page()->url())) {
+            request->cancel();
+            request->deleteLater();
+            return;
+        }
         QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
         if (dir.isEmpty()) {
             dir = QDir::homePath();
@@ -94,6 +104,8 @@ void DownloadJob::onFinished()
         setErrorText(m_request->interruptReasonString());
         break;
     }
+    // The profile keeps every request until it is deleted; free it now.
+    m_request->deleteLater();
     emitResult();
 }
 

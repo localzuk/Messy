@@ -31,8 +31,6 @@ public:
 Q_SIGNALS:
     /// The tray's own "Quit" was chosen.
     void quitRequested();
-    /// The tray icon was clicked; active is true when the window is shown.
-    void activated(bool active);
 
 private:
     void updateBadge();

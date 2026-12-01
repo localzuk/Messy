@@ -4,6 +4,7 @@
 
 #include "urlpolicy.h"
 #include "webpage.h"
+#include "webprofile.h"
 
 #include <QGuiApplication>
 #include <QTimer>
@@ -46,6 +47,13 @@ PopupWindow::PopupWindow(QWidget *parent)
             close();
         }
     });
+}
+
+PopupWindow::~PopupWindow()
+{
+    // Calls run in popups: when one ends, the camera, microphone and screen
+    // grants it used go too, so Facebook can't use them again unasked.
+    WebProfile::forgetCapturePermissions(false);
 }
 
 WebPage *PopupWindow::page() const

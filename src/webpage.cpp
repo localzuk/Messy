@@ -17,16 +17,49 @@
 #include <QWebEnginePermission>
 #include <QWebEngineView>
 
+namespace
+{
+QList<WebPage *> &appPageList()
+{
+    static QList<WebPage *> pages;
+    return pages;
+}
+}
+
 WebPage::WebPage(QObject *parent, bool isPopup)
     : QWebEnginePage(WebProfile::instance(), parent)
     , m_isPopup(isPopup)
 {
     connect(this, &QWebEnginePage::permissionRequested, this, &WebPage::onPermissionRequested);
     connect(this, &QWebEnginePage::newWindowRequested, this, &WebPage::onNewWindowRequested);
+    if (!isPopup) {
+        appPageList().append(this);
+    }
+}
+
+WebPage::~WebPage()
+{
+    appPageList().removeAll(this);
+}
+
+QList<WebPage *> WebPage::appPages()
+{
+    return appPageList();
+}
+
+bool WebPage::canOpenExternally(const QUrl &url)
+{
+    const QString scheme = url.scheme();
+    return url.isValid()
+        && (scheme == QLatin1String("https") || scheme == QLatin1String("http") || scheme == QLatin1String("mailto"));
 }
 
 void WebPage::openExternally(const QUrl &url, QWidget *window)
 {
+    if (!canOpenExternally(url)) {
+        qWarning("Messy: not opening a link with the scheme \"%s\"", qPrintable(url.scheme()));
+        return;
+    }
     auto *job = new KIO::OpenUrlJob(url);
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, window));
     job->start();
@@ -52,8 +85,11 @@ bool WebPage::acceptNavigationRequest(const QUrl &rawUrl, NavigationType type, b
         return true;
     }
 
+    // Links leave through Facebook's link shim (l.facebook.com/l.php) as
+    // they would in a browser: it is where Facebook warns about links it
+    // knows to be harmful. The unwrapped target only decides where it goes.
     if (!UrlPolicy::isInternalHost(target)) {
-        openExternally(target, window());
+        openExternally(rawUrl, window());
         if (m_isPopup && (url().isEmpty() || url().scheme() == QLatin1String("about"))) {
             Q_EMIT popupLeftApp();
         }
@@ -71,7 +107,7 @@ bool WebPage::acceptNavigationRequest(const QUrl &rawUrl, NavigationType type, b
     // A clicked link to another part of Facebook (a profile, a post, a group)
     // belongs in the browser, not in the chat window.
     if (type == NavigationTypeLinkClicked && !UrlPolicy::isMessagingPath(target)) {
-        openExternally(target, window());
+        openExternally(rawUrl, window());
         return false;
     }
 
@@ -94,10 +130,12 @@ void WebPage::onPermissionRequested(QWebEnginePermission permission)
 
     switch (permission.permissionType()) {
     case Type::Notifications:
-    case Type::ClipboardReadWrite:
         permission.grant();
         return;
 
+    // Asked every session: WebProfile forgets these grants at startup, and
+    // call windows forget camera and microphone when they close.
+    case Type::ClipboardReadWrite:
     case Type::MediaAudioCapture:
     case Type::MediaVideoCapture:
     case Type::MediaAudioVideoCapture:
@@ -113,6 +151,9 @@ void WebPage::onPermissionRequested(QWebEnginePermission permission)
             break;
         case Type::MediaAudioVideoCapture:
             question = i18n("Allow Messenger to use your camera and microphone?");
+            break;
+        case Type::ClipboardReadWrite:
+            question = i18n("Allow Messenger to read and change your clipboard?");
             break;
         default:
             question = i18n("Allow Messenger to share your screen?");
@@ -146,17 +187,18 @@ void WebPage::onPermissionRequested(QWebEnginePermission permission)
 
 void WebPage::onNewWindowRequested(QWebEngineNewWindowRequest &request)
 {
-    const QUrl target = UrlPolicy::unwrapRedirect(request.requestedUrl());
+    const QUrl raw = request.requestedUrl();
+    const QUrl target = UrlPolicy::unwrapRedirect(raw);
 
     // A known, outside target: hand it to the browser without creating a page.
     if (target.isValid() && !target.isEmpty() && target.scheme() != QLatin1String("about") && !UrlPolicy::isInternalHost(target)) {
-        openExternally(target, window());
+        openExternally(raw, window());
         return;
     }
 
     // Facebook pages that are not messaging (a profile opened in a new tab).
     if (target.isValid() && UrlPolicy::isInternalHost(target) && !UrlPolicy::isMessagingPath(target)) {
-        openExternally(target, window());
+        openExternally(raw, window());
         return;
     }
 

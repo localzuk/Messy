@@ -43,9 +43,6 @@ void TrayIcon::setVisible(bool visible)
     m_item->setAssociatedWindow(m_window->windowHandle());
     m_item->setStandardActionsEnabled(true);
     connect(m_item, &KStatusNotifierItem::quitRequested, this, &TrayIcon::quitRequested);
-    connect(m_item, &KStatusNotifierItem::activateRequested, this, [this](bool active) {
-        Q_EMIT activated(active);
-    });
     setUnreadCount(m_unread);
 }
 
@@ -57,8 +54,13 @@ bool TrayIcon::isVisible() const
 void TrayIcon::addMenuAction(QAction *action)
 {
     if (m_item) {
-        // Above the standard Restore/Quit entries.
+        // Above the standard Restore/Quit entries, which the tray adds the
+        // first time the menu opens. Inserting an action that is already
+        // there would move it to the end, below Quit.
         QMenu *menu = m_item->contextMenu();
+        if (menu->actions().contains(action)) {
+            return;
+        }
         menu->insertAction(menu->actions().value(0), action);
     }
 }

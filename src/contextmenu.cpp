@@ -60,11 +60,16 @@ bool ContextMenu::addPageEntries(QMenu *menu, QWebEngineView *view, QWidget *win
         added = true;
     }
 
-    const QUrl link = UrlPolicy::unwrapRedirect(req->linkUrl());
+    // Opened through Facebook's link shim, which warns about harmful links;
+    // copied as the real address.
+    const QUrl rawLink = req->linkUrl();
+    const QUrl link = UrlPolicy::unwrapRedirect(rawLink);
     if (link.isValid() && !link.isEmpty()) {
-        menu->addAction(QIcon::fromTheme(QStringLiteral("internet-web-browser")), i18nc("@action:inmenu", "Open Link in Web Browser"), window, [window, link] {
-            WebPage::openExternally(link, window);
-        });
+        if (WebPage::canOpenExternally(rawLink)) {
+            menu->addAction(QIcon::fromTheme(QStringLiteral("internet-web-browser")), i18nc("@action:inmenu", "Open Link in Web Browser"), window, [window, rawLink] {
+                WebPage::openExternally(rawLink, window);
+            });
+        }
         menu->addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), i18nc("@action:inmenu", "Copy Link Address"), window, [link] {
             QGuiApplication::clipboard()->setText(link.toString());
         });

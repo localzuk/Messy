@@ -14,6 +14,10 @@ public:
 
     static const QString name;
 
+    static QString autostartPath();
+    /// Brings an existing login entry up to date (called at startup).
+    static void updateAutostartEntry();
+
 protected:
     // "Start at login" lives in ~/.config/autostart, not in messyrc.
     void updateSettings() override;
@@ -23,7 +27,6 @@ protected:
     bool isDefault() override;
 
 private:
-    static QString autostartPath();
     static bool autostartEnabled();
 
     QCheckBox *m_autostart;

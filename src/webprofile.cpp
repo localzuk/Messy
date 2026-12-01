@@ -11,7 +11,34 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QWebEnginePermission>
 #include <QWebEngineProfile>
+
+namespace
+{
+void forgetPermissions(QWebEngineProfile *profile, bool clipboard)
+{
+    using Type = QWebEnginePermission::PermissionType;
+    for (const QWebEnginePermission &permission : profile->listAllPermissions()) {
+        switch (permission.permissionType()) {
+        case Type::MediaAudioCapture:
+        case Type::MediaVideoCapture:
+        case Type::MediaAudioVideoCapture:
+        case Type::DesktopVideoCapture:
+        case Type::DesktopAudioVideoCapture:
+            permission.reset();
+            break;
+        case Type::ClipboardReadWrite:
+            if (clipboard) {
+                permission.reset();
+            }
+            break;
+        default:
+            break;
+        }
+    }
+}
+}
 
 QWebEngineProfile *WebProfile::instance()
 {
@@ -30,9 +57,18 @@ QWebEngineProfile *WebProfile::instance()
         QString ua = p->httpUserAgent();
         ua.remove(QRegularExpression(QStringLiteral("QtWebEngine/[^ ]+ ")));
         p->setHttpUserAgent(ua);
+
+        // Notification access is kept on disk; anything that can watch,
+        // listen or read the clipboard is granted for one session at most.
+        forgetPermissions(p, true);
         return p;
     }();
     return profile;
+}
+
+void WebProfile::forgetCapturePermissions(bool clipboard)
+{
+    forgetPermissions(instance(), clipboard);
 }
 
 void WebProfile::applySettings()

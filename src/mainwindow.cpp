@@ -76,7 +76,19 @@ MainWindow::MainWindow(QWidget *parent)
         KToggleFullScreenAction::setFullScreen(this, request.toggleOn());
         request.accept();
     });
-    connect(m_notifier, &Notifier::activateRequested, this, &MainWindow::activate);
+    // A notification can belong to a chat window's copy of Facebook's app;
+    // bring that window forward when it's the one that moved.
+    connect(m_notifier, &Notifier::activateRequested, this, [this](QWebEnginePage *page) {
+        if (page && page != m_page) {
+            for (QWidget *w = QWebEngineView::forPage(page); w; w = w->parentWidget()) {
+                if (auto *chat = qobject_cast<ChatWindow *>(w)) {
+                    chat->open();
+                    return;
+                }
+            }
+        }
+        activate();
+    });
     connect(m_tray, &TrayIcon::quitRequested, this, [this] {
         m_quitting = true;
     });

@@ -232,6 +232,10 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
     let grid = null;
     let gridObserver = null;
     let unread = [];
+    // Set by the observer, cleared by the next state() poll: the list
+    // changes constantly (timestamps, typing, presence), so it is read at
+    // most once per poll rather than on every change.
+    let unreadStale = true;
 
     function hasOwnText(el) {
         for (const n of el.childNodes) {
@@ -259,6 +263,7 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
             }
         }
         unread = result;
+        unreadStale = false;
     }
 
     function watchGrid() {
@@ -271,12 +276,14 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
             gridObserver = null;
         }
         grid = current;
+        unreadStale = true;
         if (grid) {
             // Read state shows up as class changes on the row's text.
-            gridObserver = new MutationObserver(computeUnread);
+            gridObserver = new MutationObserver(() => {
+                unreadStale = true;
+            });
             gridObserver.observe(grid, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
         }
-        computeUnread();
     }
 
     // ---- API used by Messy ------------------------------------------------
@@ -294,6 +301,9 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
         // Cheap: returns cached results; Messy polls this.
         state() {
             watchGrid();
+            if (unreadStale) {
+                computeUnread();
+            }
             markPage();
             return {
                 listed: !!grid,

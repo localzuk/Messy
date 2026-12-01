@@ -14,8 +14,20 @@ class WebPage : public QWebEnginePage
     Q_OBJECT
 public:
     explicit WebPage(QObject *parent = nullptr, bool isPopup = false);
+    ~WebPage() override;
 
+    /// Hands a link to the user's browser or mail client. Only http, https
+    /// and mailto are passed on; other schemes (file:, smb:, app handlers)
+    /// are dropped, as a page should not be able to launch local programs.
     static void openExternally(const QUrl &url, QWidget *window = nullptr);
+    static bool canOpenExternally(const QUrl &url);
+
+    /// Every page showing Facebook's app (the main window and chat windows,
+    /// not call popups). Notifications are shared by all of them.
+    static QList<WebPage *> appPages();
+
+    /// The window that shows this page.
+    QWidget *window() const;
 
 Q_SIGNALS:
     /// A popup that never showed anything in-app was redirected outside; the
@@ -29,7 +41,6 @@ protected:
 private:
     void onPermissionRequested(QWebEnginePermission permission);
     void onNewWindowRequested(QWebEngineNewWindowRequest &request);
-    QWidget *window() const;
 
     bool m_isPopup;
 };

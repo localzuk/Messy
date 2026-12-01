@@ -15,6 +15,7 @@ class PopupWindow : public QWidget
     Q_OBJECT
 public:
     explicit PopupWindow(QWidget *parent = nullptr);
+    ~PopupWindow() override;
 
     WebPage *page() const;
 

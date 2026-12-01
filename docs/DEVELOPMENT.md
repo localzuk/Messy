@@ -79,16 +79,16 @@ src/messy.kcfg          settings schema (KConfigXT)
 
 | Feature | How |
 |---|---|
-| Notifications | Web notifications become `KNotification`s (event `newMessage`). Notifications that share a tag replace each other, and duplicates from several open pages are merged within 5 seconds. Clicking one passes the XDG activation token. |
-| Inline reply | `KNotificationReplyAction`. Messy opens the conversation in the background and sends only once it can confirm the route changed to that conversation. Otherwise it brings the window forward with the text unsent. |
+| Notifications | Web notifications become `KNotification`s (event `newMessage`). Notifications that share a tag replace each other, and duplicates from several open pages are merged within 5 seconds. Any page (main or chat window) may be the one Facebook sends them from, so clicking one brings forward whichever window the click moved, passing the XDG activation token. |
+| Inline reply | `KNotificationReplyAction`. Messy clicks the notification and watches every page; it sends only in a page whose route the click changed to a conversation. Otherwise nothing is sent: the text goes into the message box of a page already showing a conversation with the notification's title, or onto the clipboard. |
 | System tray | `KStatusNotifierItem`. The icon is sent by name when Plasma can find it in the standard folders, and as a pixmap otherwise. |
 | Task manager badge | The Unity LauncherEntry D-Bus signal. |
-| Downloads | A `KJob` registered with KIO's job tracker. |
-| Links | `KIO::OpenUrlJob`. Facebook's `l.facebook.com` redirect wrappers are removed first. |
+| Downloads | A `KJob` registered with KIO's job tracker. Only pages on Facebook/Meta hosts can download. |
+| Links | `KIO::OpenUrlJob`, for `http`, `https` and `mailto` only. Facebook's `l.facebook.com` wrapper is unwrapped to decide where a link goes, but the browser is given the wrapped link, so Facebook's unsafe-link warning still applies. |
 | Single instance | `KDBusService` (Unique). Launching again raises the running window, using the Wayland activation token. |
 | Global shortcut | `KGlobalAccel` action *Show/Hide Messy Window*, with no default key. |
-| Start at login | An XDG autostart entry in `~/.config/autostart`, which starts Messy with `--hidden`. |
-| Permissions | Notifications and clipboard are granted. Camera, microphone and screen capture are asked once with `KMessageBox` and remembered, and only Facebook/Meta origins can ask. |
+| Start at login | An XDG autostart entry in `~/.config/autostart`. *Start hidden* decides whether the window shows. Older entries with `--hidden` are rewritten at startup. |
+| Permissions | Notifications are granted. Clipboard, camera, microphone and screen capture are asked with `KMessageBox`; those grants are forgotten at startup, and capture grants also when a call window closes. Only Facebook/Meta origins can ask. |
 | Facebook language | The `locale` cookie on `.facebook.com` plus `Accept-Language`. The first page load waits up to 400 ms for the cookie to be set. |
 
 ## How the page integration works
@@ -101,7 +101,7 @@ src/messy.kcfg          settings schema (KConfigXT)
 - **Unread chats:** chat-list rows whose text is bold (weight 600 or more), so it works in every language.
 - **Single-pane mode:** in narrow windows Facebook shows the chat list or the conversation, not both. Messy detects this by briefly measuring Facebook's own layout, then leaves the layout to Facebook.
 
-`PageBridge` polls the script's cached results every two seconds. Each poll costs microseconds, and it keeps working while the window is hidden.
+`PageBridge` polls the script's cached results every two seconds, and it keeps working while the window is hidden. Changes to the chat list only mark the unread list stale; it is recomputed on the next poll, so a busy list costs at most one scan every two seconds.
 
 ### Opening a chat window's conversation
 
