@@ -110,7 +110,7 @@ Installing matters: the icons, notification events (`messy.notifyrc`) and deskto
 cmake --install build --prefix build/stage && XDG_DATA_DIRS=$PWD/build/stage/share:/usr/share build/stage/bin/messy
 ```
 
-The application id is `io.github.messy.Messy`. If you publish under your own domain, change it with `-DMESSY_APP_ID=…` and rename the icon files and the ids in `src/messy.notifyrc` to match. Add a homepage URL to `data/messy.metainfo.xml.in` before submitting to Flathub, since AppStream validation flags it as missing.
+The application id is `io.github.messy.Messy`. If you publish under your own domain, change it with `-DMESSY_APP_ID=…` and rename the icon files and the ids in `src/messy.notifyrc` to match.
 
 ## Icons
 
