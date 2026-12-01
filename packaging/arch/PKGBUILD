@@ -43,7 +43,6 @@ makedepends=(
   cmake
   extra-cmake-modules
   git
-  ninja
 )
 provides=("$_appname")
 conflicts=("$_appname")
@@ -59,11 +58,11 @@ pkgver() {
 }
 
 build() {
-  cmake -S "$_appname" -B build -G Ninja \
+  cmake -S "$_appname" -B build \
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DBUILD_TESTING=OFF
-  cmake --build build
+  cmake --build build --parallel
 }
 
 package() {
