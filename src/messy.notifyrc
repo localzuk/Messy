@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Global]
+IconName=io.github.messy.Messy
+Name=Messy
+Comment=Messy
+DesktopEntry=io.github.messy.Messy
+
+[Event/newMessage]
+Name=New message
+Comment=A new Messenger message arrived
+Action=Popup
+Sound=Oxygen-Im-Message-In.ogg
+Urgency=Normal
+ShowInHistory=true

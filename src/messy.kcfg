@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+    SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name="messyrc"/>
+
+  <group name="General">
+    <entry name="ShowTrayIcon" type="Bool">
+      <label>Show an icon in the system tray</label>
+      <default>true</default>
+    </entry>
+    <entry name="CloseToTray" type="Bool">
+      <label>Keep running in the system tray when the window is closed</label>
+      <default>true</default>
+    </entry>
+    <entry name="StartHidden" type="Bool">
+      <label>Start hidden in the system tray</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowLauncherBadge" type="Bool">
+      <label>Show the unread count on the task manager entry</label>
+      <default>true</default>
+    </entry>
+  </group>
+
+  <group name="Layout">
+    <entry name="ShowChatList" type="Bool">
+      <label>Show the chat list beside an open conversation</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowTopBar" type="Bool">
+      <label>Show Facebook's top bar</label>
+      <default>true</default>
+    </entry>
+    <entry name="ChatWindowToolBar" type="Bool">
+      <label>Show the toolbar in chat windows</label>
+      <default>true</default>
+    </entry>
+    <entry name="ChatWindowSize" type="Size">
+      <label>Size for new chat windows (the last one used)</label>
+      <default>QSize(440, 680)</default>
+    </entry>
+  </group>
+
+  <group name="Dock">
+    <entry name="DockSide" type="String">
+      <label>Screen edge of the chat dock: left or right</label>
+      <default>right</default>
+    </entry>
+    <entry name="DockWidth" type="Int">
+      <label>Width of the chat dock</label>
+      <default>420</default>
+      <min>320</min>
+      <max>2000</max>
+    </entry>
+    <entry name="DockedChats" type="StringList">
+      <label>Conversations in the dock, top first</label>
+    </entry>
+    <entry name="DockSplit" type="IntList">
+      <label>Heights of the docked chats</label>
+    </entry>
+    <entry name="DockScreen" type="String">
+      <label>Screen the dock is on</label>
+    </entry>
+  </group>
+
+  <group name="Notifications">
+    <entry name="NotificationsEnabled" type="Bool">
+      <label>Show notifications for new messages</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowMessagePreview" type="Bool">
+      <label>Show sender and message text in notifications</label>
+      <default>true</default>
+    </entry>
+    <entry name="InlineReply" type="Bool">
+      <label>Allow replying from notifications (experimental)</label>
+      <default>false</default>
+    </entry>
+  </group>
+
+  <group name="Web">
+    <entry name="SiteLanguage" type="String">
+      <label>Language for Facebook pages; empty follows the system language</label>
+      <default></default>
+    </entry>
+    <entry name="SpellCheck" type="Bool">
+      <label>Check spelling while typing</label>
+      <default>true</default>
+    </entry>
+    <entry name="ZoomFactor" type="Double">
+      <default>1.0</default>
+      <min>0.25</min>
+      <max>5.0</max>
+    </entry>
+    <entry name="LowMemoryMode" type="Bool">
+      <label>Reduce memory use (takes effect after restart)</label>
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=Messy
+GenericName=Messenger Client
+Comment=Chat with your Messenger contacts from the Plasma desktop
+Exec=messy
+Icon=@MESSY_APP_ID@
+Terminal=false
+Categories=Qt;KDE;Network;InstantMessaging;Chat;
+Keywords=messenger;facebook;chat;im;messages;
+StartupNotify=true
+StartupWMClass=messy
+SingleMainWindow=true

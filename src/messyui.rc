@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+    SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!DOCTYPE gui SYSTEM "kpartgui.dtd">
+<gui name="messy" version="5">
+  <MenuBar>
+    <Menu name="view">
+      <text>&amp;View</text>
+      <Action name="show_chat_list"/>
+      <Action name="show_details"/>
+      <Action name="show_top_bar"/>
+      <Separator/>
+    </Menu>
+    <Menu name="chat">
+      <text>&amp;Chat</text>
+      <Action name="chat_window"/>
+      <Action name="pin_chat"/>
+    </Menu>
+    <Menu name="go">
+      <text>&amp;Go</text>
+      <Action name="go_chats"/>
+      <Separator/>
+      <Action name="open_in_browser"/>
+    </Menu>
+    <Menu name="help">
+      <text>&amp;Help</text>
+      <Action name="save_diagnostics"/>
+    </Menu>
+    <Menu name="settings">
+      <text>&amp;Settings</text>
+      <Action name="site_language" group="settings_configure"/>
+      <Action name="account_language" group="settings_configure"/>
+    </Menu>
+  </MenuBar>
+</gui>
