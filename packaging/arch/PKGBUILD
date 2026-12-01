@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Maintainer: Tony Ayre <me@tonyayre.net>
+#
+# Builds Messy from this repository's committed HEAD (uncommitted changes
+# are not included). From this folder:
+#
+#   makepkg -si
+#
+# or build only with `makepkg -s`, then install with `sudo pacman -U messy-git-*.pkg.tar.zst`.
+
+pkgname=messy-git
+_appname=messy
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc="A Plasma-native desktop client for Messenger on Facebook"
+arch=(x86_64)
+url="https://github.com/localzuk/Messy"
+license=(GPL-3.0-or-later)
+depends=(
+  gcc-libs
+  glibc
+  hicolor-icon-theme
+  kconfig
+  kconfigwidgets
+  kcoreaddons
+  kcrash
+  kdbusaddons
+  kglobalaccel
+  ki18n
+  kio
+  knotifications
+  knotifyconfig
+  kstatusnotifieritem
+  kwindowsystem
+  kxmlgui
+  layer-shell-qt
+  qt6-base
+  qt6-webengine
+)
+makedepends=(
+  cmake
+  extra-cmake-modules
+  git
+  ninja
+)
+provides=("$_appname")
+conflicts=("$_appname")
+# The repository this PKGBUILD lives in, two folders up.
+source=("$_appname::git+file://$(realpath "$startdir/../..")")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_appname"
+  local version
+  version=$(sed -n 's/^project(messy VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+  printf "%s.r%s.g%s" "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cmake -S "$_appname" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -4,3 +4,9 @@
 build/
 .cache/
 compile_commands.json
+
+# makepkg output
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/messy/
+packaging/arch/*.pkg.tar.*
