@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Builds Messy against current Qt 6 and KDE Frameworks 6. Arch Linux is
+# used because it ships the versions Messy needs (Qt >= 6.8, KF6 >= 6.5,
+# LayerShellQt); Ubuntu LTS images are too old.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (Arch Linux)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git gcc cmake ninja extra-cmake-modules \
+            qt6-base qt6-webengine \
+            kcoreaddons kconfig kconfigwidgets kcrash kdbusaddons \
+            kglobalaccel ki18n kio knotifications knotifyconfig \
+            kstatusnotifieritem kwindowsystem kxmlgui \
+            layer-shell-qt \
+            appstream desktop-file-utils
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Install to a staging folder
+        run: DESTDIR="$PWD/stage" cmake --install build
+
+      - name: Validate desktop file and AppStream metadata
+        run: |
+          desktop-file-validate stage/usr/share/applications/*.desktop
+          appstreamcli validate --no-net stage/usr/share/metainfo/*.xml
+
+      - name: Check the binary starts
+        run: QT_QPA_PLATFORM=offscreen stage/usr/bin/messy --version

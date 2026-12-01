@@ -110,6 +110,8 @@ Installing matters: the icons, notification events (`messy.notifyrc`) and deskto
 cmake --install build --prefix build/stage && XDG_DATA_DIRS=$PWD/build/stage/share:/usr/share build/stage/bin/messy
 ```
 
+GitHub Actions builds every push to `main` and every pull request in an Arch Linux container (`.github/workflows/build.yml`). It also validates the desktop file and the AppStream metadata.
+
 The application id is `io.github.messy.Messy`. If you publish under your own domain, change it with `-DMESSY_APP_ID=…` and rename the icon files and the ids in `src/messy.notifyrc` to match.
 
 ## Icons
