@@ -32,6 +32,8 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
     width: auto !important; min-width: 0 !important; max-width: none !important;
     height: auto !important; min-height: 0 !important; max-height: none !important;
 }
+[data-messy-lift] { top: var(--messy-top) !important; max-height: var(--messy-max) !important; }
+[data-messy-lift] * { --x-maxHeight: var(--messy-max) !important; }
 `;
 
     // closeDetails: close the details card each time a conversation opens
@@ -225,6 +227,177 @@ html.messy-in-thread.messy-hide-sidebar:not(.messy-sidebar-fallback):not(.messy-
             layoutObserver.disconnect();
             layoutObserver = null;
         }
+    }
+
+    // ---- popovers ----------------------------------------------------------
+
+    // Facebook's pickers (GIF, emoji, stickers) and menus are layers placed
+    // beside the button that opened them, and Facebook doesn't always place
+    // them well in a narrow window such as a docked chat:
+    //  - It can put a picker below its button, in the strip at the bottom of
+    //    the window, and shrink it to fit there (the GIF picker ends up a
+    //    search box and one row of GIFs) though there's plenty of room above.
+    //    Such a layer is given back its full height, growing upwards to sit
+    //    above the button (see liftSqueezed).
+    //  - It can leave a layer partly outside the window. That one is moved
+    //    back in with the CSS `translate` property, which adds to Facebook's
+    //    own positioning (top/left/transform) without replacing it.
+    const popoverSelector = '[role=dialog], [role=menu], [role=listbox]';
+    const margin = 4;
+
+    function popoverLayer(el) {
+        for (let n = el, i = 0; n && n !== document.body && i < 8; n = n.parentElement, i++) {
+            const pos = getComputedStyle(n).position;
+            if (pos === 'absolute' || pos === 'fixed') {
+                return n;
+            }
+        }
+        return null;
+    }
+
+    // A picker Facebook squeezed into the strip below its button: its inline
+    // max-height is less than its content needs. Its top and height are
+    // overridden through the [data-messy-lift] rule above, which outranks the
+    // inline styles Facebook keeps rewriting, so that it sits above the
+    // button at full height. Once lifted it stays lifted: Facebook moves the
+    // layer around in response, so its position says nothing afterwards.
+    function liftSqueezed(layer) {
+        const lifted = layer.hasAttribute('data-messy-lift');
+        const limit = parseFloat(layer.style.maxHeight);
+        if (!lifted && !(limit < innerHeight / 3)) {
+            return;
+        }
+        // The button that opened it: an open toggle in the lower half of the
+        // window, below or under the layer (composer buttons).
+        const box = layer.getBoundingClientRect();
+        let bottom = Infinity;
+        for (const b of document.querySelectorAll('[aria-expanded=true]')) {
+            const r = b.getBoundingClientRect();
+            if (r.width > 0 && r.top > innerHeight / 2 && r.left < box.right && r.right > box.left) {
+                bottom = Math.min(bottom, r.top - margin);
+            }
+        }
+        if (bottom === Infinity) {
+            return;
+        }
+        // Its natural height, with the limit lifted (not painted).
+        const origin = box.top - (parseFloat(getComputedStyle(layer).top) || 0);
+        layer.style.setProperty('--messy-max', 'none');
+        layer.setAttribute('data-messy-lift', '');
+        const natural = layer.getBoundingClientRect().height;
+        if (!lifted && natural <= limit + 4) {
+            layer.removeAttribute('data-messy-lift');
+            layer.style.removeProperty('--messy-max');
+            return;
+        }
+        const height = Math.min(natural, bottom - margin);
+        layer.style.setProperty('--messy-top', `${Math.round(bottom - height - origin)}px`);
+        layer.style.setProperty('--messy-max', `${Math.round(height)}px`);
+    }
+
+    // How far to move a span [start, end] to bring it inside [0, size].
+    // Something too big to fit keeps its start in view.
+    function shiftInto(start, end, size) {
+        if (start >= 0 && end <= size) {
+            return 0;
+        }
+        if (end - start > size - 2 * margin) {
+            return margin - start;
+        }
+        if (end > size - margin) {
+            return size - margin - end;
+        }
+        if (start < margin) {
+            return margin - start;
+        }
+        return 0;
+    }
+
+    function fitPopovers() {
+        const seen = new Set();
+        for (const el of document.querySelectorAll(popoverSelector)) {
+            const layer = popoverLayer(el);
+            if (!layer || seen.has(layer)) {
+                continue;
+            }
+            seen.add(layer);
+            liftSqueezed(layer);
+            watchSize(layer);
+            watchSize(el);
+            // The layer can be smaller than the panel inside it (content
+            // overflowing a zero-height wrapper), so measure both.
+            const a = layer.getBoundingClientRect();
+            const b = el.getBoundingClientRect();
+            const r = {
+                left: Math.min(a.left, b.left),
+                top: Math.min(a.top, b.top),
+                width: Math.max(a.right, b.right) - Math.min(a.left, b.left),
+                height: Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top),
+            };
+            if (b.width === 0 || b.height === 0) {
+                continue;
+            }
+            // Where Facebook put it, without Messy's earlier nudge.
+            const dx0 = parseFloat(layer.dataset.messyDx || '0');
+            const dy0 = parseFloat(layer.dataset.messyDy || '0');
+            const left = r.left - dx0;
+            const top = r.top - dy0;
+            const dx = Math.round(shiftInto(left, left + r.width, innerWidth));
+            const dy = Math.round(shiftInto(top, top + r.height, innerHeight));
+            if (dx === dx0 && dy === dy0) {
+                continue;
+            }
+            if (dx === 0 && dy === 0) {
+                layer.style.removeProperty('translate');
+                delete layer.dataset.messyDx;
+                delete layer.dataset.messyDy;
+            } else {
+                layer.style.setProperty('translate', `${dx}px ${dy}px`, 'important');
+                layer.dataset.messyDx = dx;
+                layer.dataset.messyDy = dy;
+            }
+        }
+    }
+
+    // A picker keeps growing after it opens, as its GIFs and stickers load,
+    // without the page structure changing; watch its size too.
+    const sized = new WeakSet();
+    let sizeObserver = null;
+    function watchSize(el) {
+        if (sized.has(el) || typeof ResizeObserver === 'undefined') {
+            return;
+        }
+        sized.add(el);
+        sizeObserver = sizeObserver || new ResizeObserver(scheduleFit);
+        sizeObserver.observe(el);
+    }
+
+    // Checked on the next frame after the page changes, and once more a
+    // moment later for layers Facebook positions or animates after adding.
+    let fitFrame = 0;
+    let fitTimer = 0;
+    function scheduleFit() {
+        if (!fitFrame) {
+            fitFrame = requestAnimationFrame(() => {
+                fitFrame = 0;
+                fitPopovers();
+            });
+        }
+        if (!fitTimer) {
+            fitTimer = setTimeout(() => {
+                fitTimer = 0;
+                fitPopovers();
+            }, 300);
+        }
+    }
+    function watchPopovers() {
+        new MutationObserver(scheduleFit).observe(document.body, { childList: true, subtree: true });
+        addEventListener('resize', scheduleFit);
+    }
+    if (document.body) {
+        watchPopovers();
+    } else {
+        document.addEventListener('DOMContentLoaded', watchPopovers, { once: true });
     }
 
     // ---- unread conversations ---------------------------------------------
