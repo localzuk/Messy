@@ -3,3 +3,4 @@
 #pragma once
 
 #define MESSY_APP_ID "@MESSY_APP_ID@"
+#define LAYERSHELLQT_VERSION_STRING "@LayerShellQt_VERSION@"

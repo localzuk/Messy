@@ -7,6 +7,7 @@ add_executable(messy)
 
 target_sources(messy PRIVATE
     main.cpp
+    about.cpp about.h
     mainwindow.cpp mainwindow.h
     webpage.cpp webpage.h
     webprofile.cpp webprofile.h

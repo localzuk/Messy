@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tony Ayre <me@tonyayre.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "about.h"
 #include "config-messy.h"
 #include "mainwindow.h"
-#include "messy-version.h"
 #include "messysettings.h"
 #include "settingsdialog.h"
 
@@ -21,22 +21,7 @@ int main(int argc, char **argv)
     QApplication app(argc, argv);
     KLocalizedString::setApplicationDomain("messy");
 
-    KAboutData about(QStringLiteral("messy"),
-                     i18n("Messy"),
-                     QStringLiteral(MESSY_VERSION_STRING),
-                     i18n("A Plasma desktop client for Messenger on Facebook"),
-                     KAboutLicense::GPL_V3,
-                     i18n("© 2026 Tony Ayre"));
-    about.setLicense(KAboutLicense::GPL_V3, KAboutLicense::OrLaterVersions);
-    about.addAuthor(QStringLiteral("Tony Ayre"), i18n("Author"), QStringLiteral("me@tonyayre.net"));
-    // Messy isn't a KDE project, so bugs don't go to bugs.kde.org.
-    about.setBugAddress(QByteArrayLiteral("me@tonyayre.net"));
-    about.setShortDescription(i18n("Chat with your Messenger contacts from the Plasma desktop"));
-    about.setOtherText(i18n("Messy is not affiliated with or endorsed by Meta Platforms, Inc. "
-                            "It shows the Messenger section of facebook.com and integrates it with Plasma."));
-    about.setDesktopFileName(QStringLiteral(MESSY_APP_ID));
-    // Keeps the D-Bus name out of the org.kde namespace: io.github.messy.messy
-    about.setOrganizationDomain(QByteArrayLiteral("messy.github.io"));
+    KAboutData about = About::data();
     KAboutData::setApplicationData(about);
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral(MESSY_APP_ID)));
 

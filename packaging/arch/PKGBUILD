@@ -12,7 +12,7 @@
 
 pkgname=messy-git
 _appname=messy
-pkgver=0.1.0.r10.g08e9082
+pkgver=0.1.0.r11.gaf649ca
 pkgrel=1
 pkgdesc="A Plasma-native desktop client for Messenger on Facebook"
 arch=(x86_64)

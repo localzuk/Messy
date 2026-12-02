@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "settingsdialog.h"
 
+#include "about.h"
 #include "config-messy.h"
 #include "messysettings.h"
 
@@ -82,6 +83,9 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     addCheck(wForm, i18nc("@label", "Typing:"), "SpellCheck", i18nc("@option:check", "Check spelling"));
     addCheck(wForm, i18nc("@label", "Memory:"), "LowMemoryMode", i18nc("@option:check", "Use fewer background processes (applies after restart)"));
     addPage(web, i18nc("@title:tab", "Advanced"), QStringLiteral("preferences-other"));
+
+    // About: version, copyright, license, authors and libraries
+    addPage(About::createPage(this), i18nc("@title:tab", "About Messy"), QStringLiteral("help-about"));
 
     updateWidgets();
     closeToTray->setEnabled(MessySettings::showTrayIcon());
