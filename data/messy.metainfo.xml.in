@@ -42,5 +42,6 @@
   </content_rating>
   <releases>
     <release version="@PROJECT_VERSION@" date="2026-12-02"/>
+    <release version="0.1.0" date="2026-12-02"/>
   </releases>
 </component>
